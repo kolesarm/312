@@ -9,25 +9,20 @@
 \usepackage{amsthm}
 \newtheorem{lemma}{Lemma} %
 \newtheorem{theorem}{Theorem} %
-\newtheorem{corollary}{Corollary} %
 \usepackage{amssymb}
 \usepackage[nolist]{acronym}
 \begin{acronym}
+  \acro{MSFE}{mean squared forecast error}
+  \acro{MSPE}{mean squared prediction error}
   \acro{AIC}{Akaike information criterion}
   \acro{BIC}{Bayesian information criterion}
-  \acro{CI}{confidence interval}
-  \acro{RD}{regression discontinuity}
   \acro{OLS}{ordinary least squares}
   \acro{EHW}{Eicker-Huber-White}
-  \acro{ATE}{average treatment effect}
-  \acro{RBC}{robust bias correction}
-  \acro{ROT}{rule of thumb}
 \end{acronym}
 \usepackage{xcolor}
 \DeclareMathOperator{\trace}{tr} %trace
 \DeclareMathOperator{\cov}{cov} %y
 \DeclareMathOperator{\var}{var} %
-\DeclareMathOperator{\eig}{eig} %eigenvalue
 \usepackage{bm}
 
 \definecolor{webbrown}{HTML}{0074D9} %
@@ -41,10 +36,6 @@
   linkcolor = webbrown,%
   menucolor = webbrown,%
   urlcolor= webbrown,%
-  citebordercolor= 1 0 0,%
-  menubordercolor=1 0 0,%
-  urlbordercolor=1 0 0,%
-  runbordercolor=1 0 0,%
 }
 \usepackage{cleveref}
 
@@ -81,7 +72,7 @@ papers. I provide them only for completeness, in case you are interested in
 seeing the precise technical conditions under which these results hold. The
 proofs themselves are likely way too advanced.
 
-\section{MSPE for OLS}
+\section{Mean squared prediction error for OLS}
 
 Consider the regression of $Y_{i}$ on $k$ covariates $\bm{X}_{i}$, and suppose
 the true conditional mean is linear,
@@ -90,22 +81,21 @@ $u_{i}=Y_{i}-\bm{X}_{i}'\bm{\beta}$ denote the regression error, and assume it
 is homoskedastic, $\var(u_{i}\mid \bm{X}_{i})=\sigma^{2}$. We observe the sample
 $\{(Y_{i},\bm{X}_{i})\}_{i=1}^{n}$, and we'd like to make a prediction for an
 out-of-sample draw $(Y_{oos},\bm{X}_{oos})$ from the same distribution, based on
-its covariates $\bm{X}_{oos}$. The mean squared prediction error for \ac{OLS} is
+its covariates $\bm{X}_{oos}$. The \ac{MSPE} for \ac{OLS} is
 \begin{equation*}
-  \begin{split}
     \MSPE_{\text{OLS}}
-    &=E[(Y_{oos}-\bm{X}_{oos}'\hat{\bm{\beta}})^{2}]
-      =\sigma^{2}+E[(\bm{X}_{oos}'(\bm{\beta}-\hat{\bm{\beta}}))^{2}]\\
-    &=\sigma^{2}(1+\mu),
-  \end{split}
+    =E[(Y_{oos}-\bm{X}_{oos}'\hat{\bm{\beta}})^{2}]
+      =\sigma^{2}+E[(\bm{X}_{oos}'(\bm{\beta}-\hat{\bm{\beta}}))^{2}]=\sigma^{2}(1+\mu),
 \end{equation*}
-where $\mu=E[(\bm{X}_{oos}'(\hat{\bm{\beta}}-\bm{\beta}))^{2}]/\sigma^{2}$
-denotes the expected squared estimation error, scaled by $\sigma^{2}$. Since the
-MSPE of the oracle predictor $\bm{X}_{oos}'\bm{\beta}$ is $\sigma^{2}$, $\mu$
-tells us how much worse, in percentage terms, the \ac{OLS} predictions are
-relative to the oracle. In lecture, it was claimed that $\mu\geq k/(n+1-k)$,
-with approximate equality if the regressors are ``well-behaved''. We now
-formalize this claim.
+where the second equality follows because $u_{oos}$ is mean-independent of
+$\bm{X}_{oos}'(\bm{\beta}-\hat{\bm{\beta}})$ (as discussed in lecture), and
+$\mu=E[(\bm{X}_{oos}'(\hat{\bm{\beta}}-\bm{\beta}))^{2}]/\sigma^{2}$ denotes the
+expected squared estimation error, scaled by $\sigma^{2}$. Since the \ac{MSPE}
+of the oracle predictor $\bm{X}_{oos}'\bm{\beta}$ is $\sigma^{2}$, $\mu$ tells
+us how much worse, in percentage terms, the \ac{OLS} predictions are relative to
+the oracle. In lecture, it was claimed that $\mu\geq k/(n+1-k)$, with
+approximate equality if the regressors are ``well-behaved''. We now formalize
+this claim.
 
 First, observe that since
 $\hat{\bm{\beta}}-\bm{\beta}=(\bm{X}'\bm{X})^{-1}\bm{X}'\bm{u}$ and
@@ -117,23 +107,22 @@ iterated expectations that
 \end{equation*}
 
 To state the conditions that we impose for obtaining an upper bound on $\mu$,
-let $\hat{\bm{G}}_{m}=\sum_{i=1}^{m}\bm{X}_{i}\bm{X}_{i}'$ denote the sample Gram
-matrix based on the first $m$ observations, let $\bm{G}=E[\bm{X}_{i}\bm{X}_{i}']$
-denote the population analog, and let $\lambda_{\min}(\bm{A})$ and
-$\lambda_{\max}(\bm{A})$ denote the smallest and largest eigenvalue of a symmetric
-matrix $\bm{A}$. We assume:
+normalize $\bm{X}_{i}$ by demeaning the non-constant regressors (if we have an
+intercept), and making them uncorrelated with variance one, so that
+$E[\bm{X}_{i}\bm{X}_{i}']=\bm{I}_{k}$. This normalization doesn't affect $\mu$,
+because $\bm{X}_{oos}'(\bm{X}'\bm{X})^{-1}\bm{X}_{oos}$ is invariant to
+(invertible) linear transformations of $\bm{X}_{i}$. Let
+$\lambda_{\min}(\bm{A})$ denote the smallest eigenvalue of a symmetric matrix
+$\bm{A}$. We assume:
 
 \begin{enumerate}
-\item[(A1)] (Quadratic forms concentrate.) There is a constant $\kappa$ such
+\item[(A1)] (Quadratic forms are well-behaved.) There is a constant $\kappa$ such
   that for every symmetric positive semidefinite $k\times k$ matrix $\bm{M}$,
-  $\var(\bm{X}_{i}'\bm{M}\bm{X}_{i})\leq\kappa\lambda_{\max}(\bm{G})^{2}\trace(\bm{M}^{2})$.
+  $\var(\bm{X}_{i}'\bm{M}\bm{X}_{i})\leq\kappa\trace(\bm{M}^{2})$.
 \item[(A2)] (No near-collinearity.) There is a constant $C$ such that
-  $E[(\lambda_{\max}(\bm{G})/\lambda_{\min}(\hat{\bm{G}}_{n-1}/(n-1)))^{4}]\leq C$.
+  $E[\lambda_{\min}(\frac{1}{n-1}\sum_{i=1}^{n-1}\bm{X}_{i}\bm{X}_{i}')^{-4}]\leq C$.
 \end{enumerate}
-
-The normalization by $\lambda_{\max}(\bm{G})$ makes $\kappa$ and $C$ invariant to
-rescaling $\bm{X}_{i}$ by a scalar. We state the result first, and discuss these
-assumptions below.
+We state the result first, and discuss these assumptions below.
 
 \begin{theorem}\label{theorem:mspe}
   Suppose $\bm{X}_{1},\dotsc,\bm{X}_{n},\bm{X}_{oos}$ are i.i.d., and
@@ -143,14 +132,14 @@ assumptions below.
     \frac{k}{n+1-k}+\var(\bm{X}_{oos}'(\bm{X}'\bm{X})^{-1}\bm{X}_{oos}).
   \end{equation}
   If, in addition, (A1)--(A2) hold, then
-  $\var( \bm{X}_{oos}'(\bm{X}'\bm{X})^{-1}\bm{X}_{oos})\leq ck/(n-1)^{2}$, where
-  $c=\kappa \sqrt{C}+ 2(1+\kappa)C$. Consequently,
+  $\var(\bm{X}_{oos}'(\bm{X}'\bm{X})^{-1}\bm{X}_{oos})\leq \bar{\kappa} k/(n-1)^{2}$, where
+  $\bar{\kappa}=\kappa \sqrt{C}+ 2(1+\kappa)C$. Consequently,
   \begin{equation*}
     \sigma^{2}\left(1+\frac{k}{n+1-k}\right)\leq\MSPE_{\text{OLS}}\leq
-    \sigma^{2}\left(1+\frac{k}{n+1-k}+\frac{ck}{(n-1)^{2}}\right).
+    \sigma^{2}\left(1+\frac{k}{n+1-k}+\frac{\bar{\kappa}k}{(n-1)^{2}}\right).
   \end{equation*}
-  In particular, with $c$ bounded, the upper and lower bounds on the excess MSPE
-  differ by a factor $1+O(1/n)$.
+  In particular, with $\bar{\kappa}$ bounded, the upper and lower bounds on the
+  excess \ac{MSPE} differ by a factor $1+O(1/n)$.
 \end{theorem}
 
 The theorem shows that out-of-sample \ac{OLS} predictions do a lot worse with
@@ -162,84 +151,75 @@ $\frac{1}{n}\sum_{i=1}^{n}\bm{X}_{i}'(\bm{X}'\bm{X})^{-1}\bm{X}_{i}
 $k/n=1/2$, we do 50\% worse than the oracle. By contrast, for out-of-sample
 predictions, the penalty is at least $k/(n+1-k)\approx 1$, i.e., at least 100\%
 worse than the oracle. The second part of the theorem shows that when (A1)--(A2)
-hold, the excess MSPE approximately equals this lower bound---when the
-assumptions fail, the MSPE penalty may be bigger.
+hold, the excess \ac{MSPE} approximately equals this lower bound, i.e., we do
+approximately 100\% worse than the oracle. When the assumptions fail, the
+\ac{MSPE} penalty may be bigger.
 
 \paragraph{Discussion of assumptions.}
-If $\bm{X}_{i}\sim\mathcal{N}(0,\bm{G})$, then $(\bm{X}'\bm{X})^{-1}$ is inverse
-Wishart, with mean $\bm{G}^{-1}/(n-k-1)$. Hence
+If $\bm{X}_{i}\sim\mathcal{N}(0,\bm{\Sigma})$, then $(\bm{X}'\bm{X})^{-1}$ is inverse
+Wishart, with mean $\bm{\Sigma}^{-1}/(n-k-1)$. Hence
 $\mu=E[\bm{X}_{oos}'(\bm{X}'\bm{X})^{-1}\bm{X}_{oos}]=k/(n-k-1)$, which almost
 matches the lower bound in \cref{eq:exact}. If the regression includes an
 intercept, $\bm{X}_{i}=(1,\bm{W}_{i}')'$ with
-$\bm{W}_{i}\sim\mathcal{N}(\bm{m},\bm{\Sigma})$, then \textcite{BrFr83} show that
-\begin{equation*}
-  \MSPE_{\text{OLS}}=\sigma^{2}\left(1+\frac{1}{n}\right)\frac{n-2}{n-k-1},
-  \qquad\text{i.e.}\qquad
-  \mu=\frac{k-2/n}{n-k-1}.
-\end{equation*}
-To see this, write
+$\bm{W}_{i}\sim\mathcal{N}(\bm{m},\bm{\Sigma})$, then \textcite{BrFr83} show
+that $\mu=\frac{k-2/n}{n-k-1}$, again almost matching the lower bound. To derive
+this result, write
 $\bm{X}_{oos}'(\bm{X}'\bm{X})^{-1}\bm{X}_{oos}=\frac{1}{n}+(\bm{W}_{oos}-\bar{\bm{W}})'\bm{S}^{-1}(\bm{W}_{oos}-\bar{\bm{W}})$,
-where $\bm{S}=\sum_{i=1}^{n}(\bm{W}_{i}-\bar{\bm{W}})(\bm{W}_{i}-\bar{\bm{W}})'$ is
-Wishart with $n-1$ degrees of freedom, and independent of
-$\bm{W}_{oos}-\bar{\bm{W}}\sim\mathcal{N}(0,(1+1/n)\bm{\Sigma})$. Since $\bm{S}$ is
-$(k-1)\times(k-1)$, $E[\bm{S}^{-1}]=\bm{\Sigma}^{-1}/(n-k-1)$, so that
-$\mu=\frac{1}{n}+(1+\frac{1}{n})\frac{k-1}{n-k-1}$. This again almost matches
-the lower bound. \Cref{theorem:mspe} shows that we match the lower bound more
-generally, provided that the variance of \emph{every} quadratic form in
-$\bm{X}_{i}$ is of the same order as for a Gaussian vector, as formalized by
-(A1).
+where $\bm{S}=\sum_{i=1}^{n}(\bm{W}_{i}-\bar{\bm{W}})(\bm{W}_{i}-\bar{\bm{W}})'$
+is Wishart with $n-1$ degrees of freedom, and independent of
+$\bm{W}_{oos}-\bar{\bm{W}}\sim\mathcal{N}(0,(1+1/n)\bm{\Sigma})$. Since $\bm{S}$
+is $(k-1)\times(k-1)$, $E[\bm{S}^{-1}]=\bm{\Sigma}^{-1}/(n-k-1)$, so that
+$\mu=\frac{1}{n}+(1+\frac{1}{n})\frac{k-1}{n-k-1}$. \Cref{theorem:mspe} shows
+that we match the lower bound more generally, provided that the variance of
+\emph{every} quadratic form in $\bm{X}_{i}$ is of the same order as for a
+Gaussian vector, as formalized by (A1).
 
-Since $\bm{X}_{oos}'(\bm{X}'\bm{X})^{-1}\bm{X}_{oos}$ is invariant to
-(invertible) linear transformations of the regressors, conditions (A1)--(A2)
-only need to hold for some linear transformation $\bm{A}\bm{X}_{i}$ where $\bm{A}$ is an
-invertible $k\times k$ matrix. For instance, one may choose $\bm{A}$ to ``whiten''
-the regressors: demean the non-constant regressors and make them uncorrelated
-with variance one.
+A sufficient condition for (A1) is that, after the normalization,
+$\bm{X}_{i}=(1,\bm{V}_{i}')'$, where $\bm{V}_{i}$ has independent entries with
+mean zero, variance one, and bounded fourth moments (the Gaussian design is a
+special case). Then, writing
+$\bm{M}=\begin{psmallmatrix}m_{0}&\bm{m}'\\
+  \bm{m}&\tilde{\bm{M}}\end{psmallmatrix}$, we have
+  $\var(\bm{X}_{i}'\bm{M}\bm{X}_{i})=\var(2\bm{m}'\bm{V}_{i}+\bm{V}_{i}'\tilde{\bm{M}}\bm{V}_{i})\leq
+  2\var(2\bm{m}'\bm{V}_{i})+2\var(\bm{V}_{i}'\tilde{\bm{M}}\bm{V}_{i})=8\norm{\bm{m}}^{2}+4\trace(\tilde{\bm{M}}^{2})+
+  2\sum_{j}(E[V_{ij}^{4}]-3)\tilde{\bm{M}}_{jj}^{2} \leq 8\norm{\bm{m}}^{2}+
+  \kappa\trace(\tilde{\bm{M}}^{2})\leq \kappa\trace(\bm{M}^{2})$, where
+  $\kappa=2\max\{2,\max_{j}E[V_{ij}^{4}]-1\}$.
 
-A sufficient condition for (A1) is that $\bm{X}_{i}=\bm{G}^{1/2}\bm{V}_{i}$, where
-$\bm{V}_{i}$ has independent entries with mean zero, variance one, and bounded
-fourth moments (the Gaussian design is a special case). Then
-$\var(\bm{X}_{i}'\bm{M}\bm{X}_{i})=2\trace((\bm{M}\bm{G})^{2})
-+\sum_{j}(E[V_{ij}^{4}]-3)(\bm{G}^{1/2}\bm{M}\bm{G}^{1/2})_{jj}^{2} \leq
-[2+(\max_{j}E[V_{ij}^{4}]-3)_{+}]\trace((\bm{M}\bm{G})^{2})$. Since
-$\trace((\bm{M}\bm{G})^{2})\leq\lambda_{\max}(\bm{G})^{2}\trace(\bm{M}^{2})$, we can take
-$\kappa=\max\{2,\max_{j}E[V_{ij}^{4}]-1\}$. If we only have finite fourth
-moments, then we can use
-\begin{equation*}
-  \var(\bm{X}_{i}'\bm{M}\bm{X}_{i})\leq\lambda_{\max}(\bm{M})^{2}E\norm{\bm{X}_{i}}^{4}
-  \leq\trace(\bm{M}^{2})E\norm{\bm{X}_{i}}^{4}\leq
-  \trace(\bm{M}^{2})k^{2}\max_{j}E[X_{ij}^{4}],
-\end{equation*}
-where the last step uses $\norm{\bm{X}_{i}}^{4}\leq k\sum_{j}X_{ij}^{4}$, so we
-can set $\kappa=k^{2}\max_{j}E[X_{ij}^{4}]/\lambda_{\max}(\bm{G})^{2}$. Then
-$c=O(k^{2})$, so the upper bound in \Cref{theorem:mspe} matches the lower bound
-to first order if $k=o(n^{1/2})$. This bound is generally loose. However,
-sometimes $\kappa$ does need to grow with $k$. Suppose, for instance, that there
-is a common shock, $\bm{X}_{i}=r_{i}\bm{V}_{i}$ with
-$\bm{V}_{i}\sim\mathcal{N}(0,\bm{I}_{k})$ and $r_{i}$ independent of $\bm{V}_{i}$
-with $E[r_{i}^{2}]=1$ and $\var(r_{i}^{2})>0$. Then
-$\var(\norm{\bm{X}_{i}}^{2})\geq\var(r_{i}^{2})k^{2}$, so
-$\kappa\geq\var(r_{i}^{2})k$, and the upper bound only matches the lower bound
-if $k=o(n)$.
+  If we only have uniformly bounded fourth moments, that is
+  $\sup_{\norm{\bm{a}}=1}E[(\bm{a}'\bm{X}_{i})^{4}]\leq L$, then using the
+  eigendecomposition $\bm{M}=\sum_{j}\lambda_{j}\bm{v}_{j}\bm{v}_{j}'$, we have
+  $\bm{X}_{i}'\bm{M}\bm{X}_{i}=\sum_{j}\lambda_{j}(\bm{v}_{j}'\bm{X}_{i})^{2}$.
+  Thus, by the triangle inequality
+  \begin{equation*}
+    \var(\bm{X}_{i}'\bm{M}\bm{X}_{i})^{1/2}
+    \leq E[(\bm{X}_{i}'\bm{M}\bm{X}_{i})^{2}]^{1/2}
+    \leq \sum_{j}\lambda_{j}E[(\bm{v}_{j}'\bm{X}_{i})^{4}]^{1/2}\leq
+    L^{1/2}\sum_{j}\lambda_{j}\leq (Lk)^{1/2}\norm{\bm{\lambda}}.
+  \end{equation*}
+  Therefore,
+  $\var(\bm{X}_{i}'\bm{M}\bm{X}_{i})\leq
+  Lk\norm{\bm{\lambda}}^{2}=Lk\trace(\bm{M}^{2})$, so that we can set
+  $\kappa=Lk$. Then $\bar{\kappa}=O(k)$, so the upper bound in
+  \Cref{theorem:mspe} matches the lower bound in large samples if $k=o(n)$. We
+  can't improve this rate in general. Suppose, for instance, that there is a
+  common shock, $\bm{X}_{i}=r_{i}\bm{V}_{i}$ with
+  $\bm{V}_{i}\sim\mathcal{N}(0,\bm{I}_{k})$ and $r_{i}$ independent of
+  $\bm{V}_{i}$ with $E[r_{i}^{2}]=1$ and $\var(r_{i}^{2})>0$. Then
+  $\var(\norm{\bm{X}_{i}}^{2})\geq\var(r_{i}^{2})k^{2}$, so
+  $\kappa\geq\var(r_{i}^{2})k$.
 
-(A2) implies that $\bm{G}$ is well-conditioned. Since $\lambda_{\min}(\cdot)$ is
-concave and $x\mapsto x^{-4}$ is convex and decreasing on $(0,\infty)$, the map
-$\bm{A}\mapsto\lambda_{\min}(\bm{A})^{-4}$ is convex on positive definite matrices. Hence,
-by Jensen's inequality,
-$C\geq E[(\lambda_{\max}(\bm{G})/\lambda_{\min}(\hat{\bm{G}}_{n-1}/(n-1)))^{4}]\geq
-(\lambda_{\max}(\bm{G})/\lambda_{\min}(\bm{G}))^{4}$, so the condition number of $\bm{G}$ is at
-most $C^{1/4}$.
-
-\section{MSFE for OLS in AR models}
+\section{Mean squared forecast error for OLS in AR models}
 
 Consider an autoregressive model of order $p$,
 $Y_{t}=\bm{X}_{t-1}'\bm{\beta}+u_{t}$, where
 $\bm{X}_{t-1}=(1,Y_{t-1},\dotsc,Y_{t-p})'$ contains an intercept and $p$ lags of
 $Y_{t}$, and $E[u_{t}\mid\mathcal{F}_{t-1}]=0$, where $\mathcal{F}_{t}$ denotes
 the information in $Y_{t},Y_{t-1},\dotsc$. We assume the innovations are
-homoskedastic, $E[u^{2}_{t}\mid\mathcal{F}_{t-1}]=\sigma^{2}$, and that the
-process $\{Y_{t}\}_{t\in\mathbb{Z}}$ is stationary. Analogous to the
-cross-section case, the mean squared forecast error for \ac{OLS} for a
+homoskedastic, $E[u^{2}_{t}\mid\mathcal{F}_{t-1}]=\sigma^{2}>0$, and that the
+process $\{Y_{t}\}_{t\in\mathbb{Z}}$ is stationary.
+
+Analogous to the cross-section case, the \ac{MSFE} for \ac{OLS} for a
 one-step-ahead forecast is
 \begin{equation*}
   \MSFE=E[(Y_{T+1}-\bm{X}_{T}'\hat{\bm{\beta}})^{2}]
@@ -247,31 +227,30 @@ one-step-ahead forecast is
 \end{equation*}
 Since strict exogeneity fails, we can't condition on $\bm{X}$ to simplify the
 squared estimation error. Furthermore, $\bm{X}_{T}$ is not independent of
-$\hat{\bm{\beta}}$, so the leverage argument in \Cref{theorem:mspe} does not
-apply either. Instead, we derive a first-order asymptotic approximation as
-$T\to\infty$, holding $p$ fixed, formalizing the claim from lecture that
+$\hat{\bm{\beta}}$, so the leverage argument in the proof of \Cref{theorem:mspe}
+does not apply either. Instead, we derive a first-order asymptotic approximation
+as $T\to\infty$, holding $p$ fixed, formalizing the claim from lecture that
 $\mu\approx (p+1)/T$ when $p/T$ is ``small''.
 
 Let $\hat{\bm{G}}_{T}=\sum_{t=1}^{T}\bm{X}_{t-1}\bm{X}_{t-1}'$ denote the Gram
-matrix, and let $\bm{G}=E[\bm{X}_{t}\bm{X}_{t}']$ denote the population analog,
-following the notation in the cross-section case. We assume:
+matrix, and let $\bm{G}=E[\bm{X}_{t}\bm{X}_{t}']$ denote the population analog.
+We assume:
 \begin{enumerate}
 \item[(B1)] (Moments.) For some $r>4$ and $C<\infty$,
   $E[\abs{u_{t}}^{r}\mid\mathcal{F}_{t-1}]\leq C$ almost surely.
-\item[(B2)] (No near-collinearity.) For some $q$ such that
-  $\frac{1}{q}+\frac{2}{r}<\frac{1}{2}$, and some $C<\infty$,
-  $E[\lambda_{\min}(\hat{\bm{G}}_{T})^{-q}]\leq C/T^{q}$ for all $T$.
+\item[(B2)] (No near-collinearity.) For some
+  $C<\infty$, $E[(\lambda_{\min}(\hat{\bm{G}}_{T}/T))^{-2r/(r-4)}]\leq C$ for all $T$
+  sufficiently large.
 \end{enumerate}
 (B1) implies that the $r$th absolute moment of $Y_{t}$ is finite, and hence also
-that of $\norm{\bm{X}_{t}}$.\footnote{This is because stationarity implies the
-  representation $Y_{t}-E[Y_{t}]=\sum_{j\geq 0}\psi_{j}u_{t-j}$ with
-  $\sum_{j}\abs{\psi_{j}}<\infty$, so that by Minkowski's inequality,
-  $(E\abs{Y_{t}-E[Y_{t}]}^{r})^{1/r}\leq\sum_{j}\abs{\psi_{j}}
+that of $\norm{\bm{X}_{t}}$.\footnote{This can be seen from iterating the
+  companion form given in the proof of \Cref{lemma:remote} to yield
+  $\bm{\xi}_{t}:=(Y_{t}-E[Y_{t}],\dotsc,Y_{t-p+1}-E[Y_{t}])'=\sum_{j=0}^{\infty}\bm{\Phi}^{j}\bm{e}_{1}u_{t-j}$.
+  By the triangle inequality,
+  $(E\norm{\bm{\xi}_{t}}^{r})^{1/r}\leq\sum_{j\geq 0}\norm{\bm{\Phi}^{j}}
   (E\abs{u_{t}}^{r})^{1/r}<\infty$.} (B2) is the analog of (A2), and of
 Assumption A3 in \textcite{KuYa85}. There is a trade-off between the two
-conditions: more moments allow fewer inverse moments. For example, $r=8$
-requires $q>4$, $r=6$ requires $q>6$, and as $r\downarrow 4$, we need
-$q\to\infty$.
+conditions: if we have more moments, we require fewer inverse moments.
 
 \begin{theorem}\label{theorem:msfe_ar}
   Under the setup above and assumptions (B1)--(B2),
@@ -296,14 +275,13 @@ approximations incur an $o(1/T)$ error. The result then follows by
   =\sum_{t=1}^{T}E[u_{t}^{2}\bm{X}_{t-1}'\bm{G}^{-1}\bm{X}_{t-1}]
   =T\sigma^{2}\trace(\bm{G}^{-1}\bm{G})=T\sigma^{2}(p+1).
 \end{equation}
-Here the first equality holds because
-$E[u_{t}u_{s}\bm{X}_{t-1}'\bm{G}^{-1}\bm{X}_{s-1}]=0$ for $s<t$, since
-$E[u_{t}\mid\mathcal{F}_{t-1}]=0$, and the second equality uses conditional
-homoskedasticity.
+Here the first equality holds because $E[u_{t}\mid\mathcal{F}_{t-1}]=0$ implies
+$E[u_{t}u_{s}\bm{X}_{t-1}'\bm{G}^{-1}\bm{X}_{s-1}]=0$ for $s<t$, and the second
+equality uses conditional homoskedasticity.
 
 Versions of \Cref{theorem:msfe_ar} appear in the literature under stronger
-assumptions on the innovations. \Textcite{FuHa81} derive the MSFE through terms
-of order $T^{-1}$ for Gaussian innovations. \Textcite{KuYa85} extend this to
+assumptions on the innovations. \Textcite{FuHa81} derive an \ac{MSFE}
+approximation under Gaussian innovations. \Textcite{KuYa85} extend this to
 i.i.d.\ symmetric innovations and misspecified models, and \textcite{InWe03} to
 infinite-order autoregressive processes, approximated by autoregressions whose
 order may grow with $T$. For a correctly specified model, \cref{eq:msfe_ar} is a
@@ -322,19 +300,17 @@ this case, \cref{eq:key_ar} gives
 $E[\bm{S}_{T}'\bm{G}^{-1}\bm{S}_{T}]=T\trace(\bm{G}^{-1}\bm{\Omega})$, where
 $\bm{\Omega}=E[u_{t}^{2}\bm{X}_{t-1}\bm{X}_{t-1}']$, so that
 $\MSFE=E[u_{t}^{2}]+\trace(\bm{G}^{-1}\bm{\Omega})/T+o(1/T)$. The proof goes
-through unchanged, except that~\Cref{lemma:remote} used in the proof no longer
-holds without further assumptions. A sufficient condition for \cref{eq:remote}
-is that $E[u_{0}^{2}\mid\mathcal{F}_{-m}]\to E[u_{0}^{2}]$ in $L^{2}$ as
-$m\to\infty$.
+through essentially unchanged, except that the conclusion of~\Cref{lemma:remote}
+no longer holds without further assumptions. A sufficient condition is that
+$E[u_{0}^{2}\mid\mathcal{F}_{-m}]\to E[u_{0}^{2}]$ as $m\to\infty$.
 
-\paragraph{Connection to \ac{AIC}.} The same argument gives the expected
-in-sample fit. Since
+\paragraph{Connection to \ac{AIC}.} Since
 \begin{equation*}
   \text{SSR}=\sum_{t=1}^{T}u_{t}^{2}-\bm{S}_{T}'\hat{\bm{G}}_{T}^{-1}\bm{S}_{T},
 \end{equation*}
-it yields $E[\text{SSR}/T]=\sigma^{2}(1-(p+1)/T)+o(1/T)$. Hence,
+we have $E[\text{SSR}/T]=\sigma^{2}(1-(p+1)/T)+o(1/T)$. Hence,
 $\text{FPE}=\frac{\text{SSR}}{T}\cdot\frac{T+p+1}{T-p-1}$ estimates the leading
-MSFE term in \cref{eq:msfe_ar}. Furthermore,
+\ac{MSFE} term in \cref{eq:msfe_ar}. Furthermore,
 $\ln\text{FPE}=\ln(\text{SSR}/T)+2(p+1)/T+O(T^{-3})$, which, if we discard the
 $O(T^{-3})$ remainder, equals the \ac{AIC}.
 
@@ -346,51 +322,56 @@ $O(T^{-3})$ remainder, equals the \ac{AIC}.
 $h=\bm{X}_{oos}'(\bm{X}'\bm{X}+\bm{X}_{oos}\bm{X}_{oos}')^{-1}\bm{X}_{oos}$
 denote its leverage. Then by the Woodbury identity,
 $\bm{X}_{oos}'(\bm{X}'\bm{X})^{-1}\bm{X}_{oos}=\frac{h}{1-h}$, so that
-$\mu=E[h/(1-h)]$. Furthermore, since the observations are i.i.d., their
-leverages are exchangeable. Hence, since the leverages sum to $k$,
-$E[h]=k/(n+1)$, so that $E[h]/(1-E[h])=k/(n+1-k)$.
+$\mu=E[h/(1-h)]$. If $\mu=\infty$, the lower bound holds trivially, and so does
+the upper bound, since then $\var(h/(1-h))=\infty$. Suppose therefore that
+$\mu<\infty$.
 
-If $\mu=\infty$, the lower bound holds trivially, and so does the upper bound,
-since then $\var(h/(1-h))=\infty$. Suppose therefore that $\mu<\infty$.
-
-Since $(1-h)(1+\mu)-1=(\mu-\frac{h}{1-h})(1-h)$, taking expectations of both
-sides gives
-\begin{equation}\label{eq:mu_identity}
-  \begin{split}
-    (1-E[h])\mu-E[h]
-    &=E\left[\left(\mu-\frac{h}{1-h}\right)(1-h)\right]
-      =E\left[\left(\mu-\frac{h}{1-h}\right)
-      \left(\frac{\mu}{1+\mu}-h\right)\right]\\
-    &      =\frac{1}{1+\mu}E\left[\left(\mu-\frac{h}{1-h}\right)^{2}
-      (1-h)\right],
-  \end{split}
-\end{equation}
-where the second equality follows since $E[\mu-\frac{h}{1-h}]=0$, and the third
-one uses $\frac{\mu}{1+\mu}-h=\frac{1-h}{1+\mu}(\mu-\frac{h}{1-h})$. Since the
-right-hand side of \cref{eq:mu_identity} is non-negative,
-$\mu\geq E[h]/(1-E[h])$, which gives the lower bound.
-
-For the upper bound, note that the lower bound implies $1/(1+\mu)\leq 1-E[h]$,
-so that the right-hand side of \cref{eq:mu_identity} is bounded by
-$(1-E[h])E\left[\left(\mu-\frac{h}{1-h}\right)^{2} (1-h)\right]\leq
-(1-E[h])\var(h/(1-h))$. Dividing both sides of \cref{eq:mu_identity} by $1-E[h]$
-then yields $\mu\leq E[h]/(1-E[h])+\var(h/(1-h))$, which is the upper bound.
+Since $\cov(A,B)=E[AB]-E[A]E[B]$, we have
+\begin{equation*}
+  \cov\left(\frac{h}{1-h},h\right)=
+  E\left[\frac{h^{2}}{1-h}\right]-\mu E[h]
+  =\mu(1-E[h])-E[h],
+\end{equation*}
+where the second equality uses $h^{2}/(1-h)=-h+h/(1-h)$. On the other hand,
+since $\cov(A, B)=E[(A-E[A])(B-c_{0})]$ for any constant $c_{0}$, letting
+$c_{0}=\mu/(1+\mu)$ gives
+\begin{equation*}
+  \cov\left(\frac{h}{1-h},h\right)
+  =  E\left[\left(\frac{h}{1-h}-\mu\right)\left(h-\frac{\mu}{1+\mu}\right)\right]
+  =\frac{1}{1+\mu}E\left[\left(\frac{h}{1-h}-\mu\right)^{2}(1-h)\right],
+\end{equation*}
+where the second equality uses the identity
+$h-\frac{\mu}{1+\mu}=(\frac{h}{1-h}-\mu)\frac{1-h}{1+\mu}$. Combining the two
+expressions and rearranging gives
+$\mu=\frac{E[h]}{1-E[h]}+\frac{1}{1-E[h]}\frac{1}{1+\mu}E[(\frac{h}{1-h}-\mu)^{2}(1-h)]$. Since
+$0\leq E[(\frac{h}{1-h}-\mu)^{2}(1-h)]\leq \var(h/(1-h))$, this yields the bounds
+\begin{equation*}
+\frac{E[h]}{1-E[h]}\leq  \mu\leq\frac{E[h]}{1-E[h]}+\frac{1}{1-E[h]}\frac{1}{1+\mu}\var(h/(1-h)).
+\end{equation*}
+Since the observations are i.i.d., their leverages are exchangeable. Hence,
+since the leverages sum to $k$, $E[h]=k/(n+1)$, so that
+$E[h]/(1-E[h])=k/(n+1-k)$. Plugging this into the first inequality above yields
+the lower bound. The lower bound implies $1/(1+\mu)\leq 1-E[h]$, which together
+with the second inequality yields the upper bound.
 
 \emph{Bound on the variance under (A1)--(A2).} Let
-$\hat{\bm{G}}_{-i}=\hat{\bm{G}}_{n}-\bm{X}_{i}\bm{X}_{i}'$ denote the leave-one-out Gram
-matrix. Since $\hat{\bm{G}}_{n}\succeq \hat{\bm{G}}_{-i}$, and $\hat{\bm{G}}_{-i}$ has the same
-distribution as $\hat{\bm{G}}_{n-1}$, it follows by (A2) that $\hat{\bm{G}}_{-i}$ and
-$\hat{\bm{G}}_{n}$ are invertible with probability one. Since $\bm{X}_{oos}$ is
-independent of $\hat{\bm{G}}_{n}$ and $E[\bm{X}_{oos}\bm{X}_{oos}']=\bm{G}$, by iterated
-expectations, letting
+$\hat{\bm{G}}_{m}=\sum_{i=1}^{m}\bm{X}_{i}\bm{X}_{i}'$ denote the Gram matrix
+based on the first $m$ observations, and let
+$\hat{\bm{G}}_{-i}=\hat{\bm{G}}_{n}-\bm{X}_{i}\bm{X}_{i}'$ denote the
+leave-one-out version. Since $\hat{\bm{G}}_{n}\succeq \hat{\bm{G}}_{-i}$, and
+$\hat{\bm{G}}_{-i}$ has the same distribution as $\hat{\bm{G}}_{n-1}$, it
+follows by (A2) that $\hat{\bm{G}}_{-i}$ and $\hat{\bm{G}}_{n}$ are invertible
+with probability one. Since $\bm{X}_{oos}$ is independent of $\hat{\bm{G}}_{n}$
+and $E[\bm{X}_{oos}\bm{X}_{oos}']=\bm{I}_{k}$, by the law of total variance,
+letting
 $F=E[\bm{X}_{oos}'\hat{\bm{G}}_{n}^{-1}\bm{X}_{oos}\mid\bm{X}]=
-\trace(\bm{G}\hat{\bm{G}}_{n}^{-1})$,
+\trace(\hat{\bm{G}}_{n}^{-1})$,
 \begin{equation}\label{eq:b1}
   \begin{split}
     \var(\bm{X}_{oos}'\hat{\bm{G}}_{n}^{-1}\bm{X}_{oos})
     &=E[\var(\bm{X}_{oos}'\hat{\bm{G}}_{n}^{-1}\bm{X}_{oos}\mid\bm{X})]
       +\var(F)\\
-    &\leq \kappa\lambda_{\max}(\bm{G})^{2} E[\trace(\hat{\bm{G}}_{n}^{-2})]
+    &\leq \kappa E[\trace(\hat{\bm{G}}_{n}^{-2})]
       +\var(F),
   \end{split}
 \end{equation}
@@ -399,7 +380,7 @@ $\bm{M}=\hat{\bm{G}}_{n}^{-1}$. We may further bound
 \begin{equation}\label{eq:b2}
   E[\trace(\hat{\bm{G}}_{n}^{-2})]\leq k E[\lambda_{\min}(\hat{\bm{G}}_{n})^{-2}]
   \leq k E[\lambda_{\min}(\hat{\bm{G}}_{n-1})^{-2}]
-  \leq \frac{k\sqrt{C}}{\lambda_{\max}(\bm{G})^{2}(n-1)^{2}},
+  \leq \frac{k\sqrt{C}}{(n-1)^{2}},
 \end{equation}
 where the second inequality holds since
 $\hat{\bm{G}}_{n}\succeq\hat{\bm{G}}_{-n}=\hat{\bm{G}}_{n-1}$, and the third uses Jensen's
@@ -408,25 +389,25 @@ inequality and (A2).
 We now bound $\var(F)$. $F$ is a function of the independent vectors
 $\bm{X}_{1},\dotsc,\bm{X}_{n}$. By the Efron--Stein inequality
 \parencite[Theorem~3.1]{blm13}, $\var(F)\leq\sum_{i=1}^{n}E[(F-F_{i})^{2}]$ for
-any square-integrable $F_{i}$ that does not depend on $\bm{X}_{i}$. Take
-$F_{i}=\trace(\bm{G}\hat{\bm{G}}_{-i}^{-1})$. By the Woodbury identity,
+any square-integrable $F_{i}$ depends only on $\{\bm{X}_{j}\}_{j\neq i}$. Take
+$F_{i}=\trace(\hat{\bm{G}}_{-i}^{-1})$. By the Woodbury identity,
 \begin{equation*}
   \abs{F-F_{i}}
-  =\frac{\bm{X}_{i}'\hat{\bm{G}}_{-i}^{-1}\bm{G} \hat{\bm{G}}_{-i}^{-1}\bm{X}_{i}}{
+  =\frac{\bm{X}_{i}'\hat{\bm{G}}_{-i}^{-2}\bm{X}_{i}}{
     1+\bm{X}_{i}'\hat{\bm{G}}_{-i}^{-1}\bm{X}_{i}}
-  \leq\lambda_{\max}(\bm{G})\norm{\hat{\bm{G}}_{-i}^{-1}\bm{X}_{i}}^{2}
-  \leq\frac{\lambda_{\max}(\bm{G})\norm{\bm{X}_{i}}^{2}}{
+  \leq \norm{\hat{\bm{G}}_{-i}^{-1}\bm{X}_{i}}^{2}
+  \leq\frac{\norm{\bm{X}_{i}}^{2}}{
     \lambda_{\min}(\hat{\bm{G}}_{-i})^{2}}.
 \end{equation*}
 Therefore, since $\bm{X}_{i}$ is independent of $\hat{\bm{G}}_{-i}$, by (A2),
 \begin{equation*}
   \var(F)\leq \sum_{i=1}^{n}E[(F-F_{i})^{2}]\leq
-  n \frac{C E\norm{\bm{X}_{i}}^{4}}{\lambda_{\max}(\bm{G})^{2}(n-1)^{4}}
+  n \frac{C E\norm{\bm{X}_{i}}^{4}}{(n-1)^{4}}
   \leq\frac{n(k^{2}+\kappa k)C}{(n-1)^{4}},
 \end{equation*}
 where the last inequality uses
-$E\norm{\bm{X}_{i}}^{4}=\trace(\bm{G})^{2}+\var(\bm{X}_{i}'\bm{I}_{k}\bm{X}_{i})
-\leq\lambda_{\max}(\bm{G})^{2}(k^{2}+\kappa k)$ by (A1) with
+$E\norm{\bm{X}_{i}}^{4}=k^{2}+\var(\bm{X}_{i}'\bm{I}_{k}\bm{X}_{i})
+\leq k^{2}+\kappa k$ by (A1) with
 $\bm{M}=\bm{I}_{k}$. We may further bound the right-hand side by
 $nk^{2}(1+\kappa)C/(n-1)^{4}\leq 2k(1+\kappa)C/ (n-1)^{2}$, since
 $nk/(n-1)^{2}\leq n/(n-1)\leq 2$ (we must have $k\leq n-1$, otherwise
@@ -436,52 +417,65 @@ $\hat{\bm{G}}_{n-1}$ can't be invertible). Combining this bound with
   \var(\bm{X}_{oos}'\hat{\bm{G}}_{n}^{-1}\bm{X}_{oos})\leq
   \frac{k}{(n-1)^{2}}\left[
     \kappa\sqrt{C}
-    +2(1+\kappa)C\right]=\frac{ck}{(n-1)^{2}}.
+    +2(1+\kappa)C\right]=\frac{\bar{\kappa} k}{(n-1)^{2}}.
 \end{equation*}
-The MSPE bounds then follow from \cref{eq:exact}, since
+The \ac{MSPE} bounds then follow from \cref{eq:exact}, since
 $\MSPE_{\text{OLS}}=\sigma^{2}(1+\mu)$.
 
 \subsection{Proof of Theorem~\ref{theorem:msfe_ar}}
 
 Throughout, $\norm{\cdot}$ denotes the Euclidean norm for vectors and the
 spectral norm for matrices, so that
-$\norm{\hat{\bm{G}}_{T}^{-1}}= \lambda_{\min}(\hat{\bm{G}}_{T})^{-1}$, and $a\lesssim b$
-means that $a\leq Cb$ for some constant $C$ that does not depend on $T$ or $m$.
-Let $\norm{\cdot}_{F}$ denote the Frobenius norm. Let
+$\norm{\hat{\bm{G}}_{T}^{-1}}= \lambda_{\min}(\hat{\bm{G}}_{T})^{-1}$, and
+$a\lesssim b$ means that $a$ is smaller than $b$ times a constant that does not
+depend on $T$ or $m$. Let $\norm{\cdot}_{F}$ denote the Frobenius norm. Let
 \begin{equation*}
   \hat{Z}_{T}=\sqrt{T}\bm{X}_{T}'(\hat{\bm{\beta}}-\bm{\beta})
   =\bm{X}_{T}'(\hat{\bm{G}}_{T}/T)^{-1}\bm{S}_{T}/\sqrt{T},\qquad
-  Z_{T}=\bm{X}_{T}'\bm{G}^{-1}\bm{S}_{T}/\sqrt{T}.
+  Z_{T}=\bm{X}_{T}'\bm{G}^{-1}\bm{S}_{T}/\sqrt{T}
 \end{equation*}
-Since $\MSFE=\sigma^{2}+E[\hat{Z}_{T}^{2}]/T$, it suffices to show that
-$E[\hat{Z}_{T}^{2}]\to\sigma^{2}(p+1)$. We show that (a) for some $\delta>0$,
-$\sup_{T}E\abs{\hat{Z}_{T}}^{2+\delta}<\infty$ and
-$\sup_{T}E\abs{Z_{T}}^{2+\delta}<\infty$; (b) $\hat{Z}_{T}-Z_{T}\to 0$ in
-probability; and (c) $E[Z_{T}^{2}]\to\sigma^{2}(p+1)$. By (a),
-$\hat{Z}_{T}+Z_{T}=O_{p}(1)$, so by (b),
+(stationarity and $\sigma^{2}>0$ imply that $\bm{G}$ is invertible, so $Z_{T}$
+is well-defined). Since $\MSFE=\sigma^{2}+E[\hat{Z}_{T}^{2}]/T$, it suffices to
+show that $E[\hat{Z}_{T}^{2}]\to\sigma^{2}(p+1)$. We show that (a)
+$\hat{Z}_{T}^{2}$ and $Z_{T}^{2}$ are uniformly integrable; (b)
+$\hat{Z}_{T}-Z_{T}\to 0$ in probability; and (c)
+$E[Z_{T}^{2}]\to\sigma^{2}(p+1)$. By (a),
+$\sup_{T}E[\hat{Z}_{T}^{2}+Z_{T}^{2}]<\infty$, so that
+$\hat{Z}_{T}+Z_{T}=O_{p}(1)$, and hence by (b),
 $\hat{Z}_{T}^{2}-Z_{T}^{2}=(\hat{Z}_{T}-Z_{T})(\hat{Z}_{T}+Z_{T})\to 0$ in
-probability. Also by (a), $\hat{Z}_{T}^{2}$ and $Z_{T}^{2}$ are uniformly
-integrable, and hence so is
-$\abs{\hat{Z}_{T}^{2}-Z_{T}^{2}}\leq\hat{Z}_{T}^{2}+Z_{T}^{2}$. Vitali's
-convergence theorem therefore yields $E\abs{\hat{Z}_{T}^{2}-Z_{T}^{2}}\to 0$, so
-that (c) implies $E[\hat{Z}_{T}^{2}]\to\sigma^{2}(p+1)$. (Part (a) also ensures
-that $E[\hat{Z}_{T}^{2}]<\infty$, so that the MSFE decomposition is valid.)
+probability. Also by (a),
+$\abs{\hat{Z}_{T}^{2}-Z_{T}^{2}}\leq\hat{Z}_{T}^{2}+Z_{T}^{2}$ is uniformly
+integrable, which implies $E\abs{\hat{Z}_{T}^{2}-Z_{T}^{2}}\to 0$. Hence, by
+(c), $E[\hat{Z}_{T}^{2}]\to\sigma^{2}(p+1)$. (Part (a) also ensures that
+$E[\hat{Z}_{T}^{2}]<\infty$, so that the \ac{MSFE} decomposition is valid.)
 
-\emph{Proof of (a).} Let $\delta>0$ be such that
-$(2+\delta)(\frac{1}{q}+\frac{2}{r})=1$, which is possible by (B2). Since
-$\abs{\hat{Z}_{T}}\leq\norm{\bm{X}_{T}}\cdot T\lambda_{\min}(\hat{\bm{G}}_{T})^{-1}
-\cdot\norm{\bm{S}_{T}/\sqrt{T}}$, Hölder's inequality with exponents
-$r/(2+\delta)$, $q/(2+\delta)$ and $r/(2+\delta)$ yields
-\begin{equation*}
-  E\abs{\hat{Z}_{T}}^{2+\delta}\leq(E\norm{\bm{X}_{T}}^{r})^{\frac{2+\delta}{r}}
-  (T^{q}E[\lambda_{\min}(\hat{\bm{G}}_{T})^{-q}])^{\frac{2+\delta}{q}}
-  (E\norm{\bm{S}_{T}/\sqrt{T}}^{r})^{\frac{2+\delta}{r}}\lesssim 1,
-\end{equation*}
-by (B1), (B2) and the bound
-\begin{equation}\label{eq:burkholder}
-  E\norm*{\bm{S}_{T}/\sqrt{T}}^{r}\lesssim 1.
+\emph{Proof of (a).} Let $q=2r/(r-4)$ denote the exponent in (B2), so that
+$\frac{2}{r}+\frac{2}{q}+\frac{2}{r}=1$. Since
+$\hat{Z}_{T}^{2}\leq\norm{\bm{X}_{T}}^{2}\cdot
+(T/\lambda_{\min}(\hat{\bm{G}}_{T}))^{2}\cdot\norm{\bm{S}_{T}/\sqrt{T}}^{2}$,
+Hölder's inequality with exponents $r/2$, $q/2$ and $r/2$ yields, for any event
+$A$,
+\begin{equation}\label{eq:za}
+  E[\hat{Z}_{T}^{2}\1{A}]\leq E[\norm{\bm{X}_{T}}^{r}\1{A}]^{\frac{2}{r}}
+  E[\lambda_{\min}(\hat{\bm{G}}_{T}/T)^{-q}]^{\frac{2}{q}}
+  E[\norm{\bm{S}_{T}/\sqrt{T}}^{r}]^{\frac{2}{r}}\lesssim
+  E[\norm{\bm{X}_{T}}^{r}\1{A}]^{\frac{2}{r}},
 \end{equation}
-To show \cref{eq:burkholder}, note first that
+by (B2), provided the bound
+\begin{equation}\label{eq:burkholder}
+  E\norm*{\bm{S}_{T}/\sqrt{T}}^{r}\lesssim 1
+\end{equation}
+holds. Since by stationarity, the distribution of $\norm{\bm{X}_{T}}$ does not
+depend on $T$, and $E\norm{\bm{X}_{T}}^{r}<\infty$ by (B1), \cref{eq:za} implies
+that $\sup_{T}E[\hat{Z}_{T}^{2}]<\infty$. Furthermore, for any $K>0$,
+\begin{equation*}
+  E[\norm{\bm{X}_{T}}^{r}\1{A}]\leq
+  E[\norm{\bm{X}_{0}}^{r}\1{\norm{\bm{X}_{0}}^{r}>K}]+KP(A),
+\end{equation*}
+which can be made arbitrarily small, uniformly in $T$, by first choosing $K$
+large and then $P(A)$ small. Hence, $\sup_{T}E[\hat{Z}_{T}^{2}\1{A}]\to 0$ as
+$P(A)\to 0$, so that $\hat{Z}_{T}^{2}$ is uniformly integrable, provided
+\cref{eq:burkholder} holds. To show \cref{eq:burkholder}, note first that
 $E\norm{\bm{S}_{T}/\sqrt{T}}^{r}\leq
 (p+1)^{r/2-1}\sum_{j=1}^{p+1}E\abs{\sum_{t=1}^{T}X_{j, t-1}u_{t}/\sqrt{T}}^{r}$.
 Since $\sum_{t=1}^{s}X_{j, t-1}u_{t}$ is a martingale with respect to
@@ -496,26 +490,13 @@ Jensen's inequality, and stationarity,
 Hence,
 $E\norm{\bm{S}_{T}/\sqrt{T}}^{r}\lesssim \max_{j}E\abs{X_{j, 0}u_{1}}^{r}$,
 which yields~\cref{eq:burkholder}, since by (B1) and iterated expectations
-$E\abs{X_{j, 0}u_{1}}^{r}\lesssim E\abs{X_{j, 0}}^{r}<\infty$. The proof of
-$\sup_{T}E\abs{Z_{T}}^{2+\delta}<\infty$ is analogous, with $\norm{\bm{G}^{-1}}$
+$E\abs{X_{j, 0}u_{1}}^{r}\lesssim E\abs{X_{j, 0}}^{r}<\infty$. The argument for
+uniform integrability of $Z_{T}^{2}$ is analogous, with $\norm{\bm{G}^{-1}}$
 replacing $T\lambda_{\min}(\hat{\bm{G}}_{T})^{-1}$.
 
-\emph{Proof of (b).} Let $\bm{W}_{t}=\bm{X}_{t}\bm{X}_{t}'-\bm{G}$, and note that
-$\Delta_{j}^{2}=E\norm{E[\bm{W}_{0}\mid\mathcal{F}_{-j}]}_{F}^{2}\to 0$
-by~\Cref{lemma:remote} below. For $s\leq t$, by the Cauchy--Schwarz inequality,
-$\abs{E[\trace(\bm{W}_{s}\bm{W}_{t})]}=\abs{E[\trace(\bm{W}_{s}E[\bm{W}_{t}\mid\mathcal{F}_{s}])]}
-\leq(E\norm{\bm{W}_{0}}_{F}^{2})^{1/2}\Delta_{t-s}$. Hence,
-\begin{equation*}
-  E\norm{\hat{\bm{G}}_{T}/T-\bm{G}}_{F}^{2}
-  =\frac{1}{T^{2}}\sum_{s,t=0}^{T-1}E[\trace(\bm{W}_{s}\bm{W}_{t})]
-  \leq\frac{2(E\norm{\bm{W}_{0}}_{F}^{2})^{1/2}}{T}\sum_{j=0}^{T-1}\Delta_{j}\to 0,
-\end{equation*}
-since $E\norm{\bm{X}_{0}}^{4}<\infty$, and since $\Delta_{j}\to 0$ implies
-$\frac{1}{T}\sum_{j=0}^{T-1}\Delta_{j}\to 0$. Thus, $\hat{\bm{G}}_{T}/T\to \bm{G}$ in
-probability, and by the continuous mapping theorem,
-$(\hat{\bm{G}}_{T}/T)^{-1}\to \bm{G}^{-1}$ in probability. By stationarity,
-$\norm{\bm{X}_{T}}=O_{p}(1)$, and by \cref{eq:burkholder},
-$\norm{\bm{S}_{T}/\sqrt{T}}=O_{p}(1)$. Hence
+\emph{Proof of (b).} By \Cref{lemma:remote} and the continuous mapping theorem, $(\hat{\bm{G}}_{T}/T)^{-1}\to \bm{G}^{-1}$ in
+probability. By stationarity, $\norm{\bm{X}_{T}}=O_{p}(1)$, and by
+\cref{eq:burkholder}, $\norm{\bm{S}_{T}/\sqrt{T}}=O_{p}(1)$. Hence
 $\abs{\hat{Z}_{T}-Z_{T}}\leq\norm{\bm{X}_{T}}\norm{(\hat{\bm{G}}_{T}/T)^{-1}-\bm{G}^{-1}}
 \norm{\bm{S}_{T}/\sqrt{T}}\to 0$ in probability.
 
@@ -552,58 +533,84 @@ Cauchy--Schwarz inequality and \cref{eq:burkholder},
 \end{equation*}
 By stationarity,
 $E\norm{\bm{D}_{T,m}}^{2}=E\norm{E[\bm{X}_{0}\bm{X}_{0}'\mid
-  \mathcal{F}_{-m}]-\bm{G}}^{2}$, which converges to zero by \Cref{lemma:remote},
-since the spectral norm is bounded by the Frobenius norm. Hence,
-$E[Z_{T-m}^{2}]\to\sigma^{2}(p+1)$. Finally, since $E[Z_{-m}^{2}]\to 0$,
-Minkowski's inequality,
-$\abs{(E[Z_{T}^{2}])^{1/2}-(E[Z_{T-m}^{2}])^{1/2}}\leq(E[Z_{-m}^{2}])^{1/2}$,
-yields $E[Z_{T}^{2}]\to\sigma^{2}(p+1)$.
+  \mathcal{F}_{-m}]-\bm{G}}^{2}$, which converges to zero by
+\Cref{lemma:remote}, since the spectral norm is bounded by the Frobenius norm.
+Hence, $E[Z_{T-m}^{2}]\to\sigma^{2}(p+1)$. Finally, by the triangle inequality
+$\abs{(E[Z_{T}^{2}])^{1/2}-(E[Z_{T-m}^{2}])^{1/2}}\leq(E[Z_{-m}^{2}])^{1/2}\to
+0$, so that $E[Z_{T}^{2}]\to\sigma^{2}(p+1)$.
 
 \begin{lemma}\label{lemma:remote}
   Under the assumptions of \Cref{theorem:msfe_ar},
   \begin{equation}\label{eq:remote}
-    \Delta_{m}^{2}=E[\norm{E[\bm{X}_{0}\bm{X}_{0}'\mid\mathcal{F}_{-m}]-\bm{G}}_{F}^{2}]
-    \to 0\quad\text{as $m\to\infty$}.
+    \left(E[\norm{E[\bm{X}_{0}\bm{X}_{0}'\mid\mathcal{F}_{-m}]-\bm{G}}_{F}^{2}]\right)^{1/2}\to 0,
   \end{equation}
+  and $E\norm{\hat{\bm{G}}_{T}/T-\bm{G}}_{F}^{2}\to 0$.
 \end{lemma}
 \begin{proof}
-  The elements of $\bm{X}_{0}\bm{X}_{0}'$ are $1$, $Y_{-a}$, and $Y_{-a}Y_{-b}$,
-  for $a,b\in\{0,\dotsc,p-1\}$. By stationarity, we may write
-  $\tilde{Y}_{t}:=Y_{t}-E[Y_{t}]=\sum_{j\geq 0}\psi_{j}u_{t-j}$ with
-  $\sum_{j}\abs{\psi_{j}}<\infty$. For $m>a$, split this sum at lag $m-a$,
+  We write the model in companion form. Let
+  $\bm{\xi}_{t}=(Y_{t}-E[Y_{t}],\dotsc,Y_{t-p+1}-E[Y_{t}])'$, let $\bm{e}_{1}$
+  denote the first unit vector in $\mathbb{R}^{p}$, and let $\bm{\Phi}$ denote
+  the $p\times p$ companion matrix with first row given by $\bm{\beta}$ with the
+  first element dropped, ones on the subdiagonal, and zeros elsewhere. Then
+  $\bm{\xi}_{t}=\bm{\Phi}\bm{\xi}_{t-1}+\bm{e}_{1}u_{t}$. By stationarity and
+  $E[u_{t}\mid\mathcal{F}_{t-1}]=0$, the spectral radius of $\bm{\Phi}$ is
+  smaller than one, and hence $\norm{\bm{\Phi}^{j}}\leq K\rho^{j}$ for some
+  $K<\infty$ and $\rho<1$.
+
+  Iterating the companion form $m$ times gives
+  $\bm{\xi}_{0}=\bm{\Phi}^{m}\bm{\xi}_{-m}+\sum_{j=0}^{m-1}\bm{\Phi}^{j}\bm{e}_{1}u_{-j}$,
+  with $E[\bm{\xi}_{0}\mid \mathcal{F}_{-m}]=\bm{\Phi}^{m}\bm{\xi}_{-m}$, and
+  \begin{equation}\label{eq:cond_moments}
+    E[\bm{\xi}_{0}\bm{\xi}_{0}'\mid\mathcal{F}_{-m}]
+    =\bm{\Phi}^{m}\bm{\xi}_{-m}\bm{\xi}_{-m}'\bm{\Phi}^{m\prime}
+    +\sigma^{2}\sum_{j=0}^{m-1}\bm{\Phi}^{j}\bm{e}_{1}\bm{e}_{1}'\bm{\Phi}^{j\prime}.
+  \end{equation}
+  Hence by stationarity,
+  $E[\bm{\xi}_{t}\bm{\xi}_{t}']=
+  \bm{\Phi}^{m}E[\bm{\xi}_{t}\bm{\xi}_{t}']\bm{\Phi}^{m\prime}
+  +\sigma^{2}\sum_{j=0}^{m-1}\bm{\Phi}^{j}\bm{e}_{1}\bm{e}_{1}'\bm{\Phi}^{j\prime}$.
+  Let $\tilde{\bm{G}}_{t}=\bm{X}_{t}\bm{X}_{t}'-\bm{G}$. Since
+  $\bm{X}_{0}=(1,E[Y_{t}]\bm{\iota}'+\bm{\xi}_{0}')'$, where $\bm{\iota}$ is a
+  $p$-vector of ones,
   \begin{equation*}
-    \tilde{Y}_{-a}=\sum_{j=0}^{m-a-1}\psi_{j}u_{-a-j}+R_{a,m},\qquad
-    R_{a,m}=\sum_{j\geq m-a}\psi_{j}u_{-a-j}.
+    E[\tilde{\bm{G}}_{0}\mid \mathcal{F}_{-m}]=
+    \begin{pmatrix}
+      0 & \bm{\xi}_{-m}'\bm{\Phi}^{m\prime}\\
+      \bm{\Phi}^{m}\bm{\xi}_{-m} & E[Y_{t}](\bm{\iota}\bm{\xi}_{-m}'\bm{\Phi}^{m\prime}+\bm{\Phi}^{m}\bm{\xi}_{-m}\bm{\iota}')
+      +\bm{\Phi}^{m}(\bm{\xi}_{-m}\bm{\xi}_{-m}'-E[\bm{\xi}_{t}\bm{\xi}_{t}'])\bm{\Phi}^{m\prime}
+    \end{pmatrix}.
   \end{equation*}
-  The first sum involves only the innovations $u_{1-m},\dotsc,u_{-a}$, which are
-  dated after $-m$, while $R_{a,m}$ is non-random conditional on
-  $\mathcal{F}_{-m}$. Since the $u_{t}$ are martingale differences, it follows
-  that $E[\tilde{Y}_{-a}\mid\mathcal{F}_{-m}]=R_{a,m}$. Furthermore, for
-  $0\leq a\leq b<m$, the product of the two first sums has conditional
-  expectation zero except for the terms involving the same innovation. Hence,
+  Since $\norm{\bm{\Phi}^{m}\bm{\xi}_{-m}}\leq\norm{\bm{\Phi}^{m}}\norm{\bm{\xi}_{-m}}$, the
+  triangle inequality yields
   \begin{equation*}
-    E[\tilde{Y}_{-a}\tilde{Y}_{-b}\mid\mathcal{F}_{-m}]
-    =\sum_{l=0}^{m-b-1}\psi_{l+b-a}\psi_{l}
-    E[u_{-b-l}^{2}\mid\mathcal{F}_{-m}]+R_{a,m}R_{b,m}.
+    \norm{E[\tilde{\bm{G}}_{0}\mid \mathcal{F}_{-m}]}_{F}\leq
+    2(1+\sqrt{p}\abs{E[Y_{t}]})\norm{\bm{\Phi}^{m}}\norm{\bm{\xi}_{-m}}
+    +\norm{\bm{\Phi}^{m}}^{2}\norm{\bm{\xi}_{-m}\bm{\xi}_{-m}'-E[\bm{\xi}_{t}\bm{\xi}_{t}']}_{F}.
   \end{equation*}
-  By conditional homoskedasticity,
-  $E[u_{-b-l}^{2}\mid\mathcal{F}_{-m}]=\sigma^{2}$, so the sum is non-random and
-  converges to
-  $\sigma^{2}\sum_{l\geq 0}\psi_{l+b-a}\psi_{l}=\cov(Y_{-a},Y_{-b})$ as
-  $m\to\infty$. Furthermore, by Minkowski's inequality,
+  Therefore, by the triangle inequality,
   \begin{equation*}
-    (E[R_{a,m}^{4}])^{1/4}\leq\sum_{j\geq m-a}\abs{\psi_{j}}(E[u_{t}^{4}])^{1/4}\to 0,
+    \begin{split}
+      E[\norm{E[\tilde{\bm{G}}_{0}\mid \mathcal{F}_{-m}]}_{F}^{2}]^{1/2}
+      &\leq 2(1+\sqrt{p}\abs{E[Y_{t}]})K\rho^{m}E[\norm{\bm{\xi}_{0}}^{2}]^{1/2}
+        +K^{2}\rho^{2m}E[\norm{\bm{\xi}_{0}\bm{\xi}_{0}'-E[\bm{\xi}_{t}\bm{\xi}_{t}']}_{F}^{2}]^{1/2}\\
+      &\lesssim\rho^{m},
+    \end{split}
   \end{equation*}
-  since $\sum_{j}\abs{\psi_{j}}<\infty$ and $E[u_{t}^{4}]<\infty$ by (B1).
-  Hence, $E[Y_{-a}\mid\mathcal{F}_{-m}]\to E[Y_{0}]$ and
+  since $E\norm{\bm{\xi}_{0}}^{4}<\infty$ by (B1), which
+  establishes~\cref{eq:remote}. The second result then follows since
   \begin{equation*}
-    E[Y_{-a}Y_{-b}\mid\mathcal{F}_{-m}]
-    =E[\tilde{Y}_{-a}\tilde{Y}_{-b}\mid\mathcal{F}_{-m}]
-    +E[Y_{0}](R_{a,m}+R_{b,m})+E[Y_{0}]^{2}\to E[Y_{-a}Y_{-b}]
+    E\norm{\hat{\bm{G}}_{T}/T-\bm{G}}_{F}^{2}
+    =\frac{1}{T^{2}}\sum_{s,t=0}^{T-1}E[\trace(\tilde{\bm{G}}_{s}\tilde{\bm{G}}_{t})]
+    \lesssim \frac{E[\norm{\tilde{\bm{G}}_{0}}_{F}^{2}]^{1/2}}{T}\sum_{j\geq 0}\rho^{j}
+    =O(1/T),
   \end{equation*}
-  in $L^{2}$. Thus, every element of
-  $E[\bm{X}_{0}\bm{X}_{0}'\mid\mathcal{F}_{-m}]$ converges in $L^{2}$ to the
-  corresponding element of $\bm{G}$, which yields~\cref{eq:remote}.
+  where the inequality holds because for $s\leq t$, by the Cauchy--Schwarz
+  inequality,
+  $\abs{E[\trace(\tilde{\bm{G}}_{s}\tilde{\bm{G}}_{t})]}=\abs{E[\trace(\tilde{\bm{G}}_{s}E[\tilde{\bm{G}}_{t}\mid\mathcal{F}_{s}])]}
+  \leq
+  E[\norm{\tilde{\bm{G}}_{0}}_{F}^{2}]^{1/2}E[\norm{E[\tilde{\bm{G}}_{0}\mid
+    \mathcal{F}_{-(t-s)}]}_{F}^{2}]^{1/2}\lesssim
+  E[\norm{\tilde{\bm{G}}_{0}}_{F}^{2}]^{1/2}\rho^{t-s}$.
 \end{proof}
 
 
@@ -620,7 +627,7 @@ yields $E[Z_{T}^{2}]\to\sigma^{2}(p+1)$.
 
 AIC’s efficiency does use homoskedasticity: Shibata (1980, Annals) proved
 efficiency for AR(∞) with i.i.d. Gaussian errors. Later work, including Ing &
-Wei (2005), relaxed normality but kept i.i.d. errors. Cross-section analog.
+Wei (2005), relaxed normality but kept i.i.d.\ errors. Cross-section analog.
 Andrews (1991, J. Econometrics) shows that Mallows’ C_L/C_p (AIC’s least-squares
 cousin) is not asymptotically optimal under heteroskedasticity, whereas
 leave-one-out cross-validation is.
@@ -629,5 +636,4 @@ leave-one-out cross-validation is.
 BIC consistent in general: The argument only uses that the penalty per parameter
 goes to ∞ while penalty/T goes to 0. So any such criterion is consistent under
 quite general conditions, including heteroskedastic and non-Gaussian errors. Sin
-& White (1996, J. Econometrics) prove this, even for misspecified
-quasi-likelihoods.
+& White (1996, J. Econometrics) prove this.
