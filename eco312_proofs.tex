@@ -227,11 +227,13 @@ $\bm{M}=\begin{psmallmatrix}m_{0}&\bm{m}'\\
   lie outside the unit circle.
 \end{theorem}
 This is a well-known result, and I state it here for completeness, since I
-haven't seen it stated in this exact form. In particular,
-\textcite[Theorems~3.1.1 and~3.1.3]{BrDa91} imply a very similar result for
-white-noise innovations: a unique covariance stationary solution such that
-$u_{t}$ is uncorrelated with past outcomes exists if and only if all solutions
-to~\cref{eq:lag_polynomial} lie outside the unit circle.
+haven't seen it stated in this exact form. The reason is that many time series
+textbooks also consider, for some reason that escapes me, autoregressive models
+where $Y_{t}$ depends on \emph{future} innovations. For example,
+\textcite[Theorems~3.1.1, 3.1.3. and Remark~3]{BrDa91} imply a very similar
+result for white-noise innovations: a unique covariance-stationary solution such
+that $u_{t}$ is uncorrelated with past outcomes exists if and only if all
+solutions to~\cref{eq:lag_polynomial} lie outside the unit circle.
 \Textcite[p.~58]{hamilton94} states the sufficiency direction.
 
 The proof is actually not too bad. First, observe that the model implies
