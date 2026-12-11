@@ -209,6 +209,77 @@ $\bm{M}=\begin{psmallmatrix}m_{0}&\bm{m}'\\
   $\var(\norm{\bm{X}_{i}}^{2})\geq\var(r_{i}^{2})k^{2}$, so
   $\kappa\geq\var(r_{i}^{2})k$.
 
+\section{Stationarity in AR models}
+
+
+\begin{theorem}\label{theorem:stationarity}
+  Consider an autoregressive model of order $p$,
+  \begin{equation*}
+    Y_{t}=\beta_{0}+Y_{t-1}\beta_{1}+\dotsb +Y_{t-p}\beta_{p}+u_{t},\qquad
+    E[u_{t}\mid Y_{t-1},Y_{t-2}, \dotsc] =0,
+  \end{equation*}
+  with $\{u_{t}\}$ stationary, $0<\var(u_{t})<\infty$ and
+  $\sup_{t}E[Y_{t}^{2}]<\infty$. The process $\{Y_{t}\}$ is stationary if and
+  only if all solutions (real or complex) to the polynomial equation
+  \begin{equation}\label{eq:lag_polynomial}
+    1-\beta_{1}z-\beta _{2}z^{2}-\beta _{3}z^{3}-\dotsb -\beta _{p}z^{p}=0
+  \end{equation}
+  lie outside the unit circle.
+\end{theorem}
+This is a well-known result, and I state it here for completeness, since I
+haven't seen it stated in this exact form. In particular,
+\textcite[Theorems~3.1.1 and~3.1.3]{BrDa91} imply a very similar result for
+white-noise innovations: a unique covariance stationary solution such that
+$u_{t}$ is uncorrelated with past outcomes exists if and only if all solutions
+to~\cref{eq:lag_polynomial} lie outside the unit circle.
+\Textcite[p.~58]{hamilton94} states the sufficiency direction.
+
+The proof is actually not too bad. First, observe that the model implies
+$Y_{t}-Y_{t-1}\beta _{1}-\dotsb -Y_{t-p}\beta_{p}=\beta_{0}+u_{t}$, which we may
+write using the lag notation as $\phi(L)Y_t=\beta_0+u_t$, where
+$\phi(z)=1-\beta _{1}z-\dotsb -\beta_{p}z^p$ is the polynomial
+in~\cref{eq:lag_polynomial}, called the \emph{lag polynomial}. Factor the
+polynomial: $\phi(z)=\prod_{k=1}^p(1-\lambda_k z)$, so the roots are
+$z_k=1/\lambda_k$.
+
+\paragraph{Necessity.} Define the possibly complex-valued variable
+$Y^{(1)}_{t}=\prod_{k=2}^p(1-\lambda_k L)Y_t$ (i.e., it's like $Y_{t}$, but we
+exclude the first root), so that $Y_{t}^{(1)}=\beta_0+\lambda_1 Y^{(1)}_{t-1}+u_t$.
+
+Let $\mu_{Y^{(1)}}=E[Y^{(1)}_t]$. Demeaning both sides gives
+$Y^{(1)}_t-\mu_{Y^{(1)}}=\lambda_1 (Y^{(1)}_{t-1}-\mu_{Y^{(1)}})+u_t$. Since
+$E[u_t\mid Y^{(1)}_{t-1}]=0$, the cross-term drops out:
+$E[|Y^{(1)}_t-\mu_{Y^{(1)}}|^2]=|\lambda_1|^2E[|Y^{(1)}_{t-1}-\mu_{Y^{(1)}}|^2]+\var(u_t)$,
+where $\abs{\cdot}$ means the modulus of a possibly complex number. Hence, under
+stationarity, $(1-|\lambda_1|^2)E[|Y^{(1)}_t-\mu_{Y^{(1)}}|^2]=\var(u_t)>0$,
+which requires $|\lambda_1|<1$. The same argument applies to the other roots.
+
+\paragraph{Sufficiency.} Backward substitute to get
+$Y^{(1)}_{t}=\beta_{0}\sum_{j=1}^{J-1}\lambda_{j}^{j}+\lambda_{1}^{J}Y_{t-J}^{(1)}+\sum_{j=0}^{J-1}u_{t-j}$.
+Since the middle term vanishes as $J\to\infty$ due to
+$\sup_{t}E[|Y_{t-J}^{(1)}|^{2}]<\infty$, taking $J\to\infty$ yields
+$Y^{(1)}_t=\beta_0/(1-\lambda_1)+\sum_{j=0}^{\infty}\lambda_1^j u_{t-j}$. Then
+define $Y^{(2)}_t=\prod_{k=3}^p(1-\lambda_k L)Y_t$ (excluding the first two
+roots), and backward substitute again\ldots Doing this $p$ times then yields
+$Y_t=\frac{\beta_0}{\prod_{k=1}^p(1-\lambda_k)}+\sum_{j=0}^{\infty}\psi_j
+u_{t-j}$ where
+$\psi_j=\sum_{j_1+\dotsb+j_p=j}\lambda_1^{j_1}\dotsb \lambda_p^{j_p}$. There are
+$\binom{j+p-1}{p-1}$ terms in the sum defining $\psi_j$, and each term is
+bounded by $\max_k|\lambda_k|^j$, which can be shown to imply that
+$\sum_{j=0}^{\infty}|\psi_j|<\infty$, so the second term is well-defined.
+Furthermore, the first term equals
+$\frac{\beta_0}{\prod_{k=1}^p(1-\lambda_k)}=\frac{\beta_0}{\phi(1)}
+=\frac{\beta_0}{1-\beta_1-\dotsb-\beta_p}$. This implies that the joint
+distribution of $(Y_t,\dotsc,Y_{t-m})$ doesn't depend on $t$ by the same
+arguments as in the proof for stationarity of first-order autoregressive models
+in lecture. In particular, we can write
+\begin{equation*}
+  (Y_{t},\dotsc,Y_{t-m})=\frac{\beta_0}{1-\beta_1-\dotsb-\beta_p}(1,\dotsc,1)+
+  \left(\sum_{j=0}^{\infty}\psi_{j}u_{t-j},\dotsc,\sum_{j=0}^{\infty}\psi_{j}u_{t-j-m}\right),
+\end{equation*}
+and the distribution of the right-hand side doesn't depend on $t$ by
+stationarity of $\{u_{t}\}$.
+
 \section{Mean squared forecast error for OLS in AR models}
 
 Consider an autoregressive model of order $p$,
@@ -217,7 +288,7 @@ $\bm{X}_{t-1}=(1,Y_{t-1},\dotsc,Y_{t-p})'$ contains an intercept and $p$ lags of
 $Y_{t}$, and $E[u_{t}\mid\mathcal{F}_{t-1}]=0$, where $\mathcal{F}_{t}$ denotes
 the information in $Y_{t},Y_{t-1},\dotsc$. We assume the innovations are
 homoskedastic, $E[u^{2}_{t}\mid\mathcal{F}_{t-1}]=\sigma^{2}>0$, and that the
-process $\{Y_{t}\}_{t\in\mathbb{Z}}$ is stationary.
+process $\{Y_{t}\}_{t\in\mathbb{Z}}$ is stationary with finite variance.
 
 Analogous to the cross-section case, the \ac{MSFE} for \ac{OLS} for a
 one-step-ahead forecast is
@@ -308,7 +379,8 @@ $E[u_{0}^{2}\mid\mathcal{F}_{-m}]\to E[u_{0}^{2}]$ as $m\to\infty$.
 \begin{equation*}
   \text{SSR}=\sum_{t=1}^{T}u_{t}^{2}-\bm{S}_{T}'\hat{\bm{G}}_{T}^{-1}\bm{S}_{T},
 \end{equation*}
-we have $E[\text{SSR}/T]=\sigma^{2}(1-(p+1)/T)+o(1/T)$. Hence,
+we have, by the argument in the proof of \Cref{theorem:msfe_ar},
+$E[\text{SSR}/T]=\sigma^{2}(1-(p+1)/T)+o(1/T)$. Hence,
 $\text{FPE}=\frac{\text{SSR}}{T}\cdot\frac{T+p+1}{T-p-1}$ estimates the leading
 \ac{MSFE} term in \cref{eq:msfe_ar}. Furthermore,
 $\ln\text{FPE}=\ln(\text{SSR}/T)+2(p+1)/T+O(T^{-3})$, which, if we discard the
@@ -389,8 +461,8 @@ inequality and (A2).
 We now bound $\var(F)$. $F$ is a function of the independent vectors
 $\bm{X}_{1},\dotsc,\bm{X}_{n}$. By the Efron--Stein inequality
 \parencite[Theorem~3.1]{blm13}, $\var(F)\leq\sum_{i=1}^{n}E[(F-F_{i})^{2}]$ for
-any square-integrable $F_{i}$ depends only on $\{\bm{X}_{j}\}_{j\neq i}$. Take
-$F_{i}=\trace(\hat{\bm{G}}_{-i}^{-1})$. By the Woodbury identity,
+any square-integrable $F_{i}$ that depends only on $\{\bm{X}_{j}\}_{j\neq i}$.
+Take $F_{i}=\trace(\hat{\bm{G}}_{-i}^{-1})$. By the Woodbury identity,
 \begin{equation*}
   \abs{F-F_{i}}
   =\frac{\bm{X}_{i}'\hat{\bm{G}}_{-i}^{-2}\bm{X}_{i}}{
@@ -554,8 +626,10 @@ $\abs{(E[Z_{T}^{2}])^{1/2}-(E[Z_{T-m}^{2}])^{1/2}}\leq(E[Z_{-m}^{2}])^{1/2}\to
   first element dropped, ones on the subdiagonal, and zeros elsewhere. Then
   $\bm{\xi}_{t}=\bm{\Phi}\bm{\xi}_{t-1}+\bm{e}_{1}u_{t}$. By stationarity and
   $E[u_{t}\mid\mathcal{F}_{t-1}]=0$, the spectral radius of $\bm{\Phi}$ is
-  smaller than one, and hence $\norm{\bm{\Phi}^{j}}\leq K\rho^{j}$ for some
-  $K<\infty$ and $\rho<1$.
+  smaller than one (this follows from \Cref{theorem:stationarity} because the
+  eigenvalues of $\bm{\Phi}$ are the reciprocals of the roots of
+  \cref{eq:lag_polynomial}), and hence $\norm{\bm{\Phi}^{j}}\leq K\rho^{j}$ for
+  some $K<\infty$ and $\rho<1$.
 
   Iterating the companion form $m$ times gives
   $\bm{\xi}_{0}=\bm{\Phi}^{m}\bm{\xi}_{-m}+\sum_{j=0}^{m-1}\bm{\Phi}^{j}\bm{e}_{1}u_{-j}$,
